@@ -1,0 +1,11 @@
+# El proyecto es texto normal.
+* text=auto
+
+# Menos los diseños: esos se guardan y se sacan TAL CUAL. Sin esto Git les
+# cambia los saltos de línea al clonar en Windows y dejan de ser el archivo
+# que se aprobó. Marcarlos como binarios es la forma de que nadie los toque,
+# ni siquiera sin querer.
+#
+# La regla va DESPUÉS de la general a propósito: en .gitattributes gana la
+# última que coincide.
+public/disenos/*.html -text -diff

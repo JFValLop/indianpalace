@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indian Palace · Propuestas de diseño</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Los cuatro diseños comparten el mismo dorado y un verde profundo. La barra
+     parte de ahí para no pelearse con ninguno, pero se mantiene sobria: aquí
+     manda la propuesta, no el visor. */
+  :root {
+    --tinta: #0B2429;
+    --tinta-2: #123A42;
+    --oro: #c69a55;
+    --crema: #fbf6ec;
+    --linea: rgba(251, 246, 236, .16);
+    --barra: 56px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    background: var(--tinta);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--crema);
+    overflow: hidden;
+  }
+
+  /* ── La barra ──────────────────────────────────────────────────────────── */
+  .barra {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--barra);
+    display: flex; align-items: center; gap: 18px;
+    padding: 0 16px;
+    background: var(--tinta);
+    border-bottom: 1px solid var(--linea);
+    z-index: 10;
+    transition: transform .28s ease;
+  }
+  body.sin-barra .barra { transform: translateY(-100%); }
+
+  .marca {
+    display: flex; align-items: baseline; gap: 9px; flex-shrink: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+  }
+  .marca .n { font-size: 20px; letter-spacing: .14em; text-transform: uppercase; }
+  .marca .s {
+    font-family: Inter, sans-serif; font-size: 10px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--oro);
+  }
+
+  /* Las pestañas. En pantallas angostas se deslizan de lado en vez de
+     apretarse hasta volverse ilegibles. */
+  .tabs {
+    display: flex; gap: 4px; flex: 1; min-width: 0;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    display: flex; align-items: baseline; gap: 7px; flex-shrink: 0;
+    padding: 7px 13px; border-radius: 999px;
+    border: 1px solid transparent; background: none;
+    color: rgba(251, 246, 236, .62);
+    font: inherit; font-size: 13px; cursor: pointer;
+    transition: color .16s, background .16s, border-color .16s;
+  }
+  .tab .num {
+    font-size: 10.5px; letter-spacing: .1em; color: var(--oro); opacity: .75;
+  }
+  .tab:hover { color: var(--crema); background: rgba(251, 246, 236, .06); }
+  .tab[aria-current="true"] {
+    color: var(--tinta); background: var(--oro); border-color: var(--oro); font-weight: 600;
+  }
+  .tab[aria-current="true"] .num { color: var(--tinta); opacity: .7; }
+
+  .acciones { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .accion {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--linea); background: none;
+    color: rgba(251, 246, 236, .72);
+    font: inherit; font-size: 12.5px; text-decoration: none; cursor: pointer;
+    transition: color .16s, border-color .16s;
+  }
+  .accion:hover { color: var(--crema); border-color: var(--oro); }
+  .accion svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+  /* ── El lienzo ─────────────────────────────────────────────────────────── */
+  /* El diseño va dentro de un marco propio, sin una sola etiqueta añadida.
+     Es lo que garantiza que lo que se aprueba es exactamente lo diseñado. */
+  .lienzo {
+    position: fixed; inset: var(--barra) 0 0 0;
+    transition: top .28s ease;
+    background: var(--tinta);
+  }
+  body.sin-barra .lienzo { top: 0; }
+
+  .lienzo iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Mientras se descomprime el diseño (son archivos de varios MB) hay que
+     enseñar algo, o parece que se colgó. */
+  .cargando {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: var(--tinta); gap: 14px; text-align: center;
+    transition: opacity .3s ease;
+  }
+  .cargando[hidden] { display: none; }
+  .cargando.se-va { opacity: 0; pointer-events: none; }
+  .cargando .aro {
+    width: 30px; height: 30px; border-radius: 999px;
+    border: 2px solid var(--linea); border-top-color: var(--oro);
+    animation: gira .9s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .cargando .q {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 19px; letter-spacing: .04em;
+  }
+  .cargando .p {
+    font-size: 12.5px; color: rgba(251, 246, 236, .5); margin-top: 5px;
+  }
+
+  /* La pestañita para devolver la barra cuando está escondida. */
+  .devolver {
+    position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+    padding: 3px 16px 5px; border: 0;
+    border-radius: 0 0 9px 9px;
+    background: var(--tinta); color: var(--oro);
+    font: inherit; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    cursor: pointer; z-index: 11; opacity: 0; pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  body.sin-barra .devolver { opacity: .55; pointer-events: auto; }
+  body.sin-barra .devolver:hover { opacity: 1; }
+
+  @media (max-width: 860px) {
+    :root { --barra: 52px; }
+    .marca .s, .accion .txt { display: none; }
+    .barra { gap: 12px; padding: 0 10px; }
+    .accion { padding: 7px 9px; }
+    .marca .n { font-size: 16px; letter-spacing: .1em; }
+  }
+  /* En pantalla de teléfono no cabe todo. Se va la firma del visor antes que
+     las pestañas: lo que hace falta ahí es poder cambiar de propuesta. */
+  @media (max-width: 620px) {
+    .marca { display: none; }
+    .tab { padding: 6px 11px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="marca">
+    <span class="n">Indian Palace</span>
+    <span class="s">Propuestas</span>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Propuestas de diseño"></nav>
+
+  <div class="acciones">
+    <button class="accion" id="ocultar" title="Ver el diseño sin la barra (tecla H)">
+      <svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+      <span class="txt">Sin barra</span>
+    </button>
+    <a class="accion" id="sola" href="#" target="_blank" rel="noopener"
+       title="Abrir esta propuesta sola, en otra pestaña">
+      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      <span class="txt">Abrir sola</span>
+    </a>
+  </div>
+</header>
+
+<button class="devolver" id="devolver">Mostrar la barra</button>
+
+<main class="lienzo">
+  <iframe id="marco" title="Propuesta de diseño"></iframe>
+  <div class="cargando" id="cargando">
+    <div>
+      <div class="aro"></div>
+      <div class="q" id="cargando-q">Cargando la propuesta</div>
+      <div class="p">El diseño trae sus imágenes dentro; tarda unos segundos.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict'
+
+  var PROPUESTAS = []
+  var actual = null
+
+  var tabs = document.getElementById('tabs')
+  var marco = document.getElementById('marco')
+  var cargando = document.getElementById('cargando')
+  var cargandoQ = document.getElementById('cargando-q')
+  var sola = document.getElementById('sola')
+
+  // La clave que pide la dirección: /op2 o /#op2. Así un enlace lleva directo
+  // a una propuesta, que es como se comparte para revisar.
+  function claveDeLaUrl() {
+    var m = (location.pathname + location.hash).match(/op[1-9]\d*/i)
+    return m ? m[0].toLowerCase() : null
+  }
+
+  // La barra de pestañas se desliza de lado cuando no caben las cuatro. Sin
+  // esto, en el teléfono se veía la propuesta 3 con la 1 marcada.
+  //
+  // Se calcula el desplazamiento a mano en vez de usar scrollIntoView: al
+  // pintar las pestañas y elegir la activa en el mismo turno, el navegador
+  // todavía no tiene medidas y scrollIntoView no hacía nada. El cuadro
+  // siguiente ya mide bien.
+  function centrarAhora(suave) {
+    var b = tabs.querySelector('[aria-current="true"]')
+    if (!b) return
+    var destino = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2
+    var tope = tabs.scrollWidth - tabs.clientWidth
+    tabs.scrollTo({
+      left: Math.max(0, Math.min(destino, tope)),
+      behavior: suave ? 'smooth' : 'auto',
+    })
+  }
+
+  function centrar() {
+    requestAnimationFrame(function () { centrarAhora(true) })
+  }
+
+  // Las tipografías llegan después del primer dibujo y ensanchan las pestañas:
+  // medido antes, parecía que las cuatro cabían y no hacía falta desplazar
+  // nada. Se vuelve a centrar cuando ya están, y al cambiar el tamaño.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { centrarAhora(false) })
+  }
+  window.addEventListener('resize', function () { centrarAhora(false) })
+
+  function mostrar(clave, empujarHistorial) {
+    var p = PROPUESTAS.filter(function (x) { return x.clave === clave })[0]
+    if (!p || (actual && actual.clave === clave)) return
+    actual = p
+
+    cargandoQ.textContent = p.titulo
+    cargando.hidden = false
+    cargando.classList.remove('se-va')
+
+    marco.src = '/d/' + p.clave
+    sola.href = '/d/' + p.clave
+    document.title = 'Indian Palace · ' + p.titulo
+
+    Array.prototype.forEach.call(tabs.children, function (b) {
+      var esta = b.dataset.clave === clave
+      b.setAttribute('aria-current', String(esta))
+      if (esta) centrar()
+    })
+
+    if (empujarHistorial) history.pushState({ clave: clave }, '', '/' + clave)
+  }
+
+  // El diseño avisa cuando terminó de armarse. Se le da un respiro extra:
+  // 'load' del marco llega antes de que el propio empaquetado descomprima sus
+  // imágenes, y quitar el aviso justo ahí deja ver la página a medio pintar.
+  marco.addEventListener('load', function () {
+    setTimeout(function () {
+      cargando.classList.add('se-va')
+      setTimeout(function () { cargando.hidden = true }, 320)
+    }, 450)
+  })
+
+  function pintarTabs() {
+    PROPUESTAS.forEach(function (p, i) {
+      var b = document.createElement('button')
+      b.className = 'tab'
+      b.type = 'button'
+      b.dataset.clave = p.clave
+      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + p.titulo + '</span>'
+      b.addEventListener('click', function () { mostrar(p.clave, true) })
+      tabs.appendChild(b)
+    })
+  }
+
+  // Ver el diseño sin nada encima: es lo que hace falta para juzgarlo de verdad.
+  function alternarBarra() {
+    document.body.classList.toggle('sin-barra')
+  }
+  document.getElementById('ocultar').addEventListener('click', alternarBarra)
+  document.getElementById('devolver').addEventListener('click', alternarBarra)
+
+  // Atajos: 1–4 saltan de propuesta, flechas recorren, H esconde la barra.
+  // Con el foco dentro del marco no llegan, así que también se escuchan ahí.
+  function atajos(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    var n = parseInt(e.key, 10)
+    if (n >= 1 && n <= PROPUESTAS.length) return mostrar(PROPUESTAS[n - 1].clave, true)
+    if (e.key === 'h' || e.key === 'H') return alternarBarra()
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var i = PROPUESTAS.indexOf(actual)
+      if (i < 0) return
+      var j = (i + (e.key === 'ArrowRight' ? 1 : -1) + PROPUESTAS.length) % PROPUESTAS.length
+      mostrar(PROPUESTAS[j].clave, true)
+    }
+  }
+  document.addEventListener('keydown', atajos)
+  marco.addEventListener('load', function () {
+    try {
+      marco.contentDocument.addEventListener('keydown', atajos)
+    } catch (err) {
+      // Otro origen: los atajos solo funcionan fuera del marco. No es grave.
+    }
+  })
+
+  window.addEventListener('popstate', function () {
+    mostrar(claveDeLaUrl() || PROPUESTAS[0].clave, false)
+  })
+
+  fetch('/api/disenos')
+    .then(function (r) { return r.json() })
+    .then(function (d) {
+      PROPUESTAS = d.propuestas || []
+      if (!PROPUESTAS.length) throw new Error('sin propuestas')
+      pintarTabs()
+      mostrar(claveDeLaUrl() || PROPUESTAS[0].clave, false)
+    })
+    .catch(function () {
+      cargandoQ.textContent = 'No se pudieron cargar las propuestas'
+      cargando.querySelector('.aro').style.display = 'none'
+      cargando.querySelector('.p').textContent = 'Revisá que el servidor esté corriendo.'
+    })
+})()
+</script>
+
+</body>
+</html>

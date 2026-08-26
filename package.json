@@ -1,0 +1,16 @@
+{
+  "name": "indianpalace",
+  "version": "1.0.0",
+  "description": "Visor de las cuatro propuestas de diseño de Indian Palace",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
